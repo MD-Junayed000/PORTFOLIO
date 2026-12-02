@@ -17,20 +17,21 @@ interface Obstacle {
   width: number;
   height: number;
   color: string;
+  textColor: string;
   label: string;
 }
 
-const ENEMY_CONFIGS = [
-  { label: "nginx", color: "#009639" },
-  { label: "PHP", color: "#777BB4" },
-  { label: "Redis", color: "#DC382D" },
-  { label: "Kafka", color: "#231F20" },
-  { label: "GPT", color: "#10A37F" },
-  { label: "Gemini", color: "#4285F4" },
-  { label: "AWS", color: "#FF9900" },
-  { label: "Docker", color: "#2496ED" },
-  { label: "Node", color: "#68A063" },
-  { label: "Go", color: "#00ADD8" },
+const ENEMY_CONFIGS: Array<Pick<Obstacle, "label" | "color" | "textColor">> = [
+  { label: "nginx", color: "#009639", textColor: "#12261a" },
+  { label: "PHP", color: "#777BB4", textColor: "#191a2d" },
+  { label: "Redis", color: "#DC382D", textColor: "#ffffff" },
+  { label: "Kafka", color: "#231F20", textColor: "#ffffff" },
+  { label: "GPT", color: "#10A37F", textColor: "#102a24" },
+  { label: "Gemini", color: "#4285F4", textColor: "#102337" },
+  { label: "AWS", color: "#FF9900", textColor: "#1a1a1a" },
+  { label: "Docker", color: "#2496ED", textColor: "#102337" },
+  { label: "Node", color: "#68A063", textColor: "#102015" },
+  { label: "Go", color: "#00ADD8", textColor: "#062a34" },
 ];
 
 const GRAVITY = 0.55;
@@ -38,6 +39,9 @@ const JUMP_FORCE = -10.5;
 const GROUND_OFFSET = 20;
 const GAME_SPEED = 3;
 const PLAYER_SIZE = 36;
+const GAME_HEIGHT = 88;
+const OBSTACLE_HEIGHT = 30;
+const OBSTACLE_FONT = "bold 11px sans-serif";
 
 export default function HeaderGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -117,7 +121,7 @@ export default function HeaderGame() {
       const parent = canvas.parentElement;
       if (parent) {
         canvas.width = parent.clientWidth;
-        canvas.height = 80;
+        canvas.height = GAME_HEIGHT;
       }
     };
     resizeCanvas();
@@ -145,8 +149,8 @@ export default function HeaderGame() {
       ctx.fill();
 
       // Label text
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 7px sans-serif";
+      ctx.fillStyle = obs.textColor;
+      ctx.font = OBSTACLE_FONT;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(obs.label, obs.x + obs.width / 2, obs.y + obs.height / 2);
@@ -190,13 +194,18 @@ export default function HeaderGame() {
         if (frameRef.current % 85 === 0) {
           const idx = Math.floor(Math.random() * ENEMY_CONFIGS.length);
           const config = ENEMY_CONFIGS[idx];
-          const labelWidth = Math.max(config.label.length * 6 + 10, 28);
+          ctx.font = OBSTACLE_FONT;
+          const labelWidth = Math.max(
+            Math.ceil(ctx.measureText(config.label).width + 24),
+            52,
+          );
           obstaclesRef.current.push({
             x: width,
-            y: groundY - 22,
+            y: groundY - OBSTACLE_HEIGHT,
             width: labelWidth,
-            height: 22,
+            height: OBSTACLE_HEIGHT,
             color: config.color,
+            textColor: config.textColor,
             label: config.label,
           });
         }
@@ -236,11 +245,15 @@ export default function HeaderGame() {
       } else {
         // Game over state
         ctx.fillStyle = "#6b7280";
-        ctx.font = "12px sans-serif";
+        ctx.font = width < 480 ? "11px sans-serif" : "12px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("Unlock me!", width / 2, height / 2);
-        ctx.fillText("Finish the Game! Click or press Space to restart", width / 2, height / 2+ 22);
+        ctx.fillText(
+          "Finish the game, click or press space to start",
+          width / 2,
+          height / 2,
+          width - 16,
+        );
       }
 
       // Draw score
@@ -263,7 +276,7 @@ export default function HeaderGame() {
 
   return (
     <div
-      className="w-full h-20 relative cursor-pointer select-none outline-none"
+      className="w-full h-[88px] relative cursor-pointer select-none outline-none"
       onClick={jump}
       tabIndex={0}
       role="button"
