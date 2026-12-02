@@ -68,11 +68,12 @@ async def update_about(
 ):
     result = await db.execute(select(AboutContent))
     about = result.scalar_one_or_none()
+    fields = data.model_dump(exclude_unset=True)
     if about is None:
-        about = AboutContent(**data.model_dump())
+        about = AboutContent(**fields)
         db.add(about)
     else:
-        for key, value in data.model_dump().items():
+        for key, value in fields.items():
             setattr(about, key, value)
     await db.commit()
     await db.refresh(about)
@@ -684,7 +685,7 @@ async def update_experience(
     experience = result.scalar_one_or_none()
     if experience is None:
         raise HTTPException(status_code=404, detail="Experience not found")
-    for key, value in data.model_dump().items():
+    for key, value in data.model_dump(exclude_unset=True).items():
         setattr(experience, key, value)
     await db.commit()
     await db.refresh(experience)

@@ -116,6 +116,56 @@ async def test_get_about():
 
 
 @pytest.mark.anyio
+async def test_admin_about_update_preserves_unsubmitted_fields():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        login_response = await client.post(
+            "/api/auth/login",
+            json={"username": "admin", "password": "admin123"},
+        )
+        token = login_response.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
+        first_update = await client.put(
+            "/api/admin/about",
+            json={
+                "bio": "Portfolio bio",
+                "title": "Portfolio title",
+                "photo_url": "https://example.com/profile.png",
+                "cv_file_path": "https://example.com/cv.pdf",
+                "education": "Previous education text",
+            },
+            headers=headers,
+        )
+        assert first_update.status_code == 200
+
+        education = (
+            "A recent graduate student from Department of Electronics and "
+            "Telecommunication Engineering (ETE) at Chittagong University "
+            "of Engineering and Technology (CUET)."
+        )
+        update_response = await client.put(
+            "/api/admin/about",
+            json={
+                "bio": "Updated portfolio bio",
+                "title": "Updated portfolio title",
+                "education": education,
+            },
+            headers=headers,
+        )
+        assert update_response.status_code == 200
+        assert update_response.json()["education"] == education
+
+        about_response = await client.get(
+            "/api/admin/about",
+            headers=headers,
+        )
+        assert about_response.status_code == 200
+        assert about_response.json()["photo_url"] == "https://example.com/profile.png"
+        assert about_response.json()["cv_file_path"] == "https://example.com/cv.pdf"
+
+
+@pytest.mark.anyio
 async def test_get_projects():
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -267,6 +317,7 @@ async def test_admin_experiences_crud():
             json={
                 "title": "Software Engineer",
                 "organization": "Test Corp",
+                "company_url": "https://test.example",
                 "period": "2022-2023",
                 "description": "Built things",
             },
@@ -275,6 +326,7 @@ async def test_admin_experiences_crud():
         assert response.status_code == 200
         data = response.json()
         assert data["title"] == "Software Engineer"
+        assert data["company_url"] == "https://test.example"
         exp_id = data["id"]
 
         # Update experience
@@ -283,6 +335,7 @@ async def test_admin_experiences_crud():
             json={
                 "title": "Senior Software Engineer",
                 "organization": "Test Corp",
+                "company_url": "https://test.example/careers",
                 "period": "2022-2024",
                 "description": "Built more things",
             },
@@ -290,6 +343,20 @@ async def test_admin_experiences_crud():
         )
         assert response.status_code == 200
         assert response.json()["title"] == "Senior Software Engineer"
+        assert response.json()["company_url"] == "https://test.example/careers"
+
+        legacy_update = await client.put(
+            f"/api/admin/experiences/{exp_id}",
+            json={
+                "title": "Senior Software Engineer",
+                "organization": "Test Corp",
+                "period": "2022-2024",
+                "description": "Updated by an older admin form",
+            },
+            headers=headers,
+        )
+        assert legacy_update.status_code == 200
+        assert legacy_update.json()["company_url"] == "https://test.example/careers"
 
         # Delete experience
         response = await client.delete(

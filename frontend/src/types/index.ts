@@ -87,6 +87,7 @@ export interface Experience {
   id: number;
   title: string;
   organization: string;
+  company_url: string | null;
   period: string;
   description: string | null;
   logo_url: string | null;

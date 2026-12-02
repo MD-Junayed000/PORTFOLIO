@@ -158,6 +158,7 @@ class Experience(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False)
     organization = Column(String(255), nullable=False)
+    company_url = Column(String(500), nullable=True)
     period = Column(String(100), nullable=False)
     description = Column(Text, nullable=True)
     logo_url = Column(String(500), nullable=True)

@@ -39,7 +39,7 @@ export default function About() {
               </h3>
               <p className="text-sm text-muted text-justify">
                 {about.education ||
-                  "Final-year student in Electronics and Telecommunication Engineering (ETE) at Chittagong University of Engineering and Technology (CUET)."}
+                  "A recent graduate student from Department of Electronics and Telecommunication Engineering (ETE) at Chittagong University of Engineering and Technology (CUET)."}
               </p>
             </div>
 

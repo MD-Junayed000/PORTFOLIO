@@ -38,6 +38,11 @@ async def seed_database():
                 "LLM applications to industrial computer vision and MLOps."
             ),
             title="AI Engineering Enthusiast | Computer Vision | Cloud-Native ML Systems",
+            education=(
+                "A recent graduate student from Department of Electronics and "
+                "Telecommunication Engineering (ETE) at Chittagong University "
+                "of Engineering and Technology (CUET)."
+            ),
             photo_url=None,
         )
         session.add(about)

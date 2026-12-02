@@ -6,6 +6,9 @@ import api from "@/lib/api";
 import toast from "react-hot-toast";
 import { ExtraLink } from "@/types";
 
+const DEFAULT_EDUCATION =
+  "A recent graduate student from Department of Electronics and Telecommunication Engineering (ETE) at Chittagong University of Engineering and Technology (CUET).";
+
 export default function AdminAbout() {
   const [bio, setBio] = useState("");
   const [title, setTitle] = useState("");
@@ -27,7 +30,7 @@ export default function AdminAbout() {
         setBio(res.data.bio || "");
         setTitle(res.data.title || "");
         setSubtitle(res.data.subtitle || "");
-        setEducation(res.data.education || "");
+        setEducation(res.data.education || DEFAULT_EDUCATION);
         setFocusArea(res.data.focus_area || "");
         setLinkedinUrl(res.data.linkedin_url || "");
         setGithubUrl(res.data.github_url || "");

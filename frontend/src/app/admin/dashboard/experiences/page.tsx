@@ -9,6 +9,7 @@ import type { Experience } from "@/types";
 interface ExperienceForm {
   title: string;
   organization: string;
+  company_url: string;
   period: string;
   description: string;
   logo_url: string;
@@ -17,6 +18,7 @@ interface ExperienceForm {
 const emptyForm: ExperienceForm = {
   title: "",
   organization: "",
+  company_url: "",
   period: "",
   description: "",
   logo_url: "",
@@ -77,6 +79,7 @@ export default function AdminExperiences() {
       const payload = {
         title: form.title,
         organization: form.organization,
+        company_url: form.company_url || null,
         period: form.period,
         description: form.description || null,
         logo_url: form.logo_url || null,
@@ -103,6 +106,7 @@ export default function AdminExperiences() {
     setForm({
       title: exp.title,
       organization: exp.organization,
+      company_url: exp.company_url || "",
       period: exp.period,
       description: exp.description || "",
       logo_url: exp.logo_url || "",
@@ -187,6 +191,20 @@ export default function AdminExperiences() {
                   required
                 />
               </div>
+            </div>
+            <div>
+              <label className="block text-sm text-muted mb-1">
+                Company Website
+              </label>
+              <input
+                type="url"
+                value={form.company_url}
+                onChange={(e) =>
+                  setForm({ ...form, company_url: e.target.value })
+                }
+                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                placeholder="https://company.example"
+              />
             </div>
             <div>
               <label className="block text-sm text-muted mb-1">

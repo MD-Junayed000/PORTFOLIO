@@ -104,6 +104,7 @@ class ResearchResponse(ResearchBase):
 class ExperienceBase(BaseModel):
     title: str
     organization: str
+    company_url: Optional[str] = None
     period: str
     description: Optional[str] = None
     logo_url: Optional[str] = None
