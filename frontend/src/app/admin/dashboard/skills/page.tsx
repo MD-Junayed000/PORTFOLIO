@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Loader2, X } from "lucide-react";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
 import type { Skill } from "@/types";
+import { SKILL_CATEGORIES } from "@/lib/skillCategories";
 
 interface SkillForm {
   category: string;
@@ -138,9 +139,15 @@ export default function AdminSkills() {
                     setForm({ ...form, category: e.target.value })
                   }
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
-                  placeholder="e.g. AI/ML"
+                  placeholder="Choose or enter a category"
+                  list="skill-category-options"
                   required
                 />
+                <datalist id="skill-category-options">
+                  {SKILL_CATEGORIES.map((category) => (
+                    <option key={category} value={category} />
+                  ))}
+                </datalist>
               </div>
               <div>
                 <label className="block text-sm text-muted mb-1">Name</label>

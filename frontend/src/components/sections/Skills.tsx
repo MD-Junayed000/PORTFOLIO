@@ -1,9 +1,13 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Code2 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
+import { SKILL_CATEGORIES } from "@/lib/skillCategories";
+import type { Skill } from "@/types";
 
-// Map skill names to devicon icon names
 const DEVICON_MAP: Record<string, string> = {
   python: "python",
   docker: "docker",
@@ -13,6 +17,7 @@ const DEVICON_MAP: Record<string, string> = {
   postgresql: "postgresql",
   react: "react",
   aws: "amazonwebservices",
+  "amazon web services (aws)": "amazonwebservices",
   "c++": "cplusplus",
   javascript: "javascript",
   typescript: "typescript",
@@ -28,7 +33,9 @@ const DEVICON_MAP: Record<string, string> = {
   tailwind: "tailwindcss",
   tailwindcss: "tailwindcss",
   html: "html5",
+  html5: "html5",
   css: "css3",
+  css3: "css3",
   mysql: "mysql",
   flask: "flask",
   django: "django",
@@ -39,112 +46,248 @@ const DEVICON_MAP: Record<string, string> = {
   go: "go",
   rust: "rust",
   php: "php",
+  laravel: "laravel",
   swift: "swift",
   kotlin: "kotlin",
   figma: "figma",
   firebase: "firebase",
   graphql: "graphql",
+  rabbitmq: "rabbitmq",
+  pulumi: "pulumi",
+  numpy: "numpy",
+  pandas: "pandas",
+  matplotlib: "matplotlib",
+  opencv: "opencv",
+  keras: "keras",
+  "vs code": "vscode",
+  vscode: "vscode",
+  "adobe photoshop": "photoshop",
+  bigquery: "googlecloud",
+  "power bi": "microsoft",
+  "microsoft word": "microsoft",
+  "microsoft powerpoint": "microsoft",
+  "cisco packet tracer": "cisco",
 };
 
 function getDeviconUrl(skillName: string): string | null {
-  const key = skillName.toLowerCase().trim();
-  const icon = DEVICON_MAP[key];
-  if (!icon) return null;
-  return `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${icon}/${icon}-original.svg`;
+  const icon = DEVICON_MAP[skillName.toLowerCase().trim()];
+  return icon
+    ? `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${icon}/${icon}-original.svg`
+    : null;
 }
 
 export default function Skills() {
   const { skills } = usePortfolioData();
+  const shouldReduceMotion = useReducedMotion();
+  const groupedSkills = useMemo(() => {
+    const groups = new Map<string, Skill[]>();
+    for (const skill of skills) {
+      const group = groups.get(skill.category) ?? [];
+      group.push(skill);
+      groups.set(skill.category, group);
+    }
 
-  // Split skills into two roughly equal rows
-  const midpoint = Math.ceil(skills.length / 2);
-  const row1 = skills.slice(0, midpoint);
-  const row2 = skills.slice(midpoint);
+    return [...groups.entries()]
+      .sort(([categoryA], [categoryB]) => {
+        const indexA = SKILL_CATEGORIES.indexOf(
+          categoryA as (typeof SKILL_CATEGORIES)[number],
+        );
+        const indexB = SKILL_CATEGORIES.indexOf(
+          categoryB as (typeof SKILL_CATEGORIES)[number],
+        );
+        if (indexA === -1 && indexB === -1) {
+          return categoryA.localeCompare(categoryB);
+        }
+        if (indexA === -1) return 1;
+        if (indexB === -1) return -1;
+        return indexA - indexB;
+      })
+      .map(([category, items]) => [
+        category,
+        items.sort((a, b) => a.name.localeCompare(b.name)),
+      ] as const);
+  }, [skills]);
+
+  if (groupedSkills.length === 0) return null;
 
   return (
-    <section id="skills" className="py-20 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="skills" className="overflow-hidden py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="text-3xl font-bold text-foreground mb-12 text-center">
+          <h2 className="mb-3 text-center text-3xl font-bold text-foreground">
             Skills
           </h2>
-
-          <div className="space-y-4">
-            {/* Row 1: scrolls right-to-left */}
-            <MarqueeRow skills={row1} direction="left" />
-
-            {/* Row 2: scrolls left-to-right */}
-            <MarqueeRow skills={row2} direction="right" />
-          </div>
-
-          <p className="text-center text-muted text-sm mt-8">
-            Technical skills I acquired or familiar with.
+          <p className="mb-12 text-center text-sm text-muted">
+            Tools and methods used across my work.
           </p>
+
+          <div className="space-y-8">
+            {groupedSkills.map(([category, items], index) => (
+              <motion.div
+                key={category}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                whileInView={
+                  shouldReduceMotion ? undefined : { opacity: 1, y: 0 }
+                }
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.35, delay: Math.min(index * 0.03, 0.2) }}
+              >
+                <h3 className="mb-3 text-sm font-semibold text-foreground">
+                  {category}
+                </h3>
+                <MarqueeRow skills={items} category={category} />
+              </motion.div>
+            ))}
+          </div>
         </motion.div>
       </div>
+      <style jsx global>{`
+        @keyframes skills-marquee-right {
+          from {
+            transform: translateX(var(--skill-shift));
+          }
+          to {
+            transform: translateX(0);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .skills-marquee {
+            overflow-x: auto !important;
+          }
+          .skills-marquee-track {
+            animation: none !important;
+            transform: none !important;
+          }
+          .skills-marquee-copy:not(:first-child) {
+            display: none;
+          }
+        }
+      `}</style>
     </section>
   );
 }
 
 function MarqueeRow({
   skills,
-  direction,
+  category,
 }: {
-  skills: ReturnType<typeof usePortfolioData>["skills"];
-  direction: "left" | "right";
+  skills: Skill[];
+  category: string;
 }) {
-  if (skills.length === 0) return null;
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const sequenceRef = useRef<HTMLDivElement>(null);
+  const [copyCount, setCopyCount] = useState(2);
+  const [sequenceWidth, setSequenceWidth] = useState(0);
 
-  const animationDirection = direction === "left" ? "normal" : "reverse";
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const sequence = sequenceRef.current;
+    if (!viewport || !sequence) return;
+
+    const updateMeasurements = () => {
+      const measuredSequenceWidth = sequence.scrollWidth;
+      const viewportWidth = viewport.clientWidth;
+      if (!measuredSequenceWidth || !viewportWidth) return;
+
+      setSequenceWidth(measuredSequenceWidth);
+      setCopyCount(
+        Math.max(2, Math.ceil(viewportWidth / measuredSequenceWidth) + 1),
+      );
+    };
+
+    const observer = new ResizeObserver(updateMeasurements);
+    observer.observe(viewport);
+    observer.observe(sequence);
+    updateMeasurements();
+
+    return () => observer.disconnect();
+  }, [skills]);
+
+  const duration = Math.max(18, sequenceWidth / 42);
+  const trackStyle: CSSProperties & { "--skill-shift": string } = {
+    "--skill-shift": `${-100 / copyCount}%`,
+    animationDuration: `${duration}s`,
+  };
 
   return (
-    <div className="relative overflow-hidden group">
+    <div
+      ref={viewportRef}
+      role="list"
+      aria-label={`${category} skills`}
+      tabIndex={0}
+      className="skills-marquee group overflow-hidden border-b border-border/70 pb-5 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
+    >
       <div
-        className="flex gap-3 w-max"
-        style={{
-          animation: `marquee-scroll 35s linear infinite`,
-          animationDirection,
-          willChange: "transform",
-        }}
+        className="skills-marquee-track flex w-max"
+        style={trackStyle}
       >
-        {/* Render the list twice for seamless infinite scroll */}
-        {[...skills, ...skills].map((skill, index) => (
-          <span
-            key={`${skill.id}-${index}`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-surface border border-border rounded-full text-sm text-foreground whitespace-nowrap hover:border-primary hover:text-primary transition-colors"
+        {Array.from({ length: copyCount }, (_, copyIndex) => (
+          <div
+            key={copyIndex}
+            ref={copyIndex === 0 ? sequenceRef : undefined}
+            aria-hidden={copyIndex > 0}
+            className="skills-marquee-copy flex w-max shrink-0 gap-3 pr-3"
           >
-            {getDeviconUrl(skill.name) && (
-              <img
-                src={getDeviconUrl(skill.name)!}
-                alt=""
-                width={16}
-                height={16}
-                className="inline-block"
+            {skills.map((skill) => (
+              <SkillPill
+                key={`${copyIndex}-${skill.id}`}
+                skill={skill}
               />
-            )}
-            {skill.name}
-          </span>
+            ))}
+          </div>
         ))}
       </div>
-
       <style jsx>{`
-        @keyframes marquee-scroll {
-          from {
-            transform: translateX(0);
-          }
-          to {
-            transform: translateX(-50%);
-          }
-        }
-        .group:hover div {
+        .skills-marquee:hover .skills-marquee-track,
+        .skills-marquee:focus-visible .skills-marquee-track {
           animation-play-state: paused;
+        }
+
+        .skills-marquee-track {
+          animation-name: skills-marquee-right;
+          animation-timing-function: linear;
+          animation-iteration-count: infinite;
+          will-change: transform;
         }
       `}</style>
     </div>
+  );
+}
+
+function SkillPill({ skill }: { skill: Skill }) {
+  const iconUrl = getDeviconUrl(skill.name);
+  const [iconFailed, setIconFailed] = useState(false);
+
+  return (
+    <span
+      role="listitem"
+      className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm text-foreground transition-colors hover:border-primary/60"
+    >
+      {iconUrl && !iconFailed ? (
+        <Image
+          src={iconUrl}
+          alt=""
+          aria-hidden="true"
+          width={18}
+          height={18}
+          unoptimized
+          onError={() => setIconFailed(true)}
+          className="h-[18px] w-[18px] object-contain"
+        />
+      ) : (
+        <Code2
+          size={17}
+          aria-hidden="true"
+          className="shrink-0 text-primary"
+        />
+      )}
+      {skill.name}
+    </span>
   );
 }
