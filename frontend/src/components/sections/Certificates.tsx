@@ -1,20 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Award, ExternalLink } from "lucide-react";
-import api, { absolutizeUrl } from "@/lib/api";
-import type { Certificate } from "@/types";
+import { absolutizeUrl } from "@/lib/api";
+import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
 
 export default function Certificates() {
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
-
-  useEffect(() => {
-    api
-      .get("/api/certificates")
-      .then((res) => setCertificates(res.data))
-      .catch(() => {});
-  }, []);
+  const { certificates } = usePortfolioData();
 
   return (
     <section id="certificates" className="py-20">

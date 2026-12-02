@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, Send, MapPin } from "lucide-react";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
-import { ContactInfo } from "@/types";
+import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -14,14 +14,7 @@ export default function Contact() {
     message: "",
   });
   const [sending, setSending] = useState(false);
-  const [contactInfo, setContactInfo] = useState<ContactInfo | null>(null);
-
-  useEffect(() => {
-    api
-      .get("/api/contact-info")
-      .then((res) => setContactInfo(res.data))
-      .catch(() => {});
-  }, []);
+  const { contactInfo } = usePortfolioData();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,9 +34,9 @@ export default function Contact() {
     }
   };
 
-  const displayEmail = contactInfo?.email || "mdjunayed573@gmail.com";
-  const displayPhone = contactInfo?.phone || "+880 1876220119";
-  const displayAddress = contactInfo?.address;
+  const displayEmail = contactInfo.email || "mdjunayed573@gmail.com";
+  const displayPhone = contactInfo.phone || "+880 1876220119";
+  const displayAddress = contactInfo.address;
 
   return (
     <section id="contact" className="py-20">

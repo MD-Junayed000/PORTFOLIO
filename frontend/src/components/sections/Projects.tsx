@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, ChevronDown } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import Image from "next/image";
-import api, { API_BASE_URL } from "@/lib/api";
-import type { Project } from "@/types";
+import { API_BASE_URL } from "@/lib/api";
+import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
 
 const DEFAULT_DISPLAY_COUNT = 6;
 
@@ -27,28 +27,13 @@ function getImageUrl(url: string): string {
 }
 
 export default function Projects() {
-  const [projects, setProjects] = useState<Project[]>([]);
+  const { about, projects } = usePortfolioData();
   const [filter, setFilter] = useState<string>("All");
   const [showAll, setShowAll] = useState(false);
-  const [displayCount, setDisplayCount] = useState(DEFAULT_DISPLAY_COUNT);
-
-  useEffect(() => {
-    api
-      .get("/api/projects")
-      .then((res) => setProjects(res.data))
-      .catch(() => {});
-
-    // Read display count from server-side about settings
-    api
-      .get("/api/about")
-      .then((res) => {
-        const count = res.data?.project_display_count;
-        if (count && count > 0) {
-          setDisplayCount(count);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const displayCount =
+    about.project_display_count && about.project_display_count > 0
+      ? about.project_display_count
+      : DEFAULT_DISPLAY_COUNT;
 
   const allTechs = Array.from(
     new Set(

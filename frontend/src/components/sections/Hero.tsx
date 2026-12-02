@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowDown, Download } from "lucide-react";
 import Image from "next/image";
 import { GithubIcon, LinkedinIcon, GoogleScholarIcon } from "@/components/icons";
-import api, { absolutizeUrl } from "@/lib/api";
-import { About } from "@/types";
+import { absolutizeUrl } from "@/lib/api";
+import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
 
 const defaultSocialLinks = [
   {
@@ -27,14 +26,7 @@ const defaultSocialLinks = [
 ];
 
 export default function Hero() {
-  const [about, setAbout] = useState<About | null>(null);
-
-  useEffect(() => {
-    api
-      .get("/api/about")
-      .then((res) => setAbout(res.data))
-      .catch(() => {});
-  }, []);
+  const { about } = usePortfolioData();
 
   const socialLinks = about
     ? [

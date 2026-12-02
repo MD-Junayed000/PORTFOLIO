@@ -1,20 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { User, BookOpen, Target } from "lucide-react";
-import api from "@/lib/api";
-import type { About as AboutType } from "@/types";
+import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
 
 export default function About() {
-  const [about, setAbout] = useState<AboutType | null>(null);
-
-  useEffect(() => {
-    api
-      .get("/api/about")
-      .then((res) => setAbout(res.data))
-      .catch(() => {});
-  }, []);
+  const { about } = usePortfolioData();
 
   return (
     <section id="about" className="py-20">
@@ -33,10 +24,10 @@ export default function About() {
             <div className="bg-surface border border-border rounded-lg p-6">
               <User size={24} className="text-primary mb-4" />
               <h3 className="text-lg font-semibold text-foreground mb-2">
-                {about?.title || "AI Engineering Enthusiast"}
+                {about.title || "AI Engineering Enthusiast"}
               </h3>
               <p className="text-sm text-muted text-justify">
-                {about?.bio ||
+                {about.bio ||
                   "Passionate about building intelligent systems that bridge cutting-edge research with real-world applications."}
               </p>
             </div>
@@ -47,9 +38,8 @@ export default function About() {
                 Education
               </h3>
               <p className="text-sm text-muted text-justify">
-                Final-year student in Electronics and Telecommunication
-                Engineering (ETE) at Chittagong University of Engineering and
-                Technology (CUET).
+                {about.education ||
+                  "Final-year student in Electronics and Telecommunication Engineering (ETE) at Chittagong University of Engineering and Technology (CUET)."}
               </p>
             </div>
 
@@ -59,8 +49,8 @@ export default function About() {
                 Focus Areas
               </h3>
               <p className="text-sm text-muted text-justify">
-                Computer Vision, Natural Language Processing, RAG pipelines,
-                MLOps, and Cloud-Native ML Systems.
+                {about.focus_area ||
+                  "Computer Vision, Natural Language Processing, RAG pipelines, MLOps, and Cloud-Native ML Systems."}
               </p>
             </div>
           </div>

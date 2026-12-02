@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import api from "@/lib/api";
-import type { Skill } from "@/types";
+import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
 
 // Map skill names to devicon icon names
 const DEVICON_MAP: Record<string, string> = {
@@ -56,14 +54,7 @@ function getDeviconUrl(skillName: string): string | null {
 }
 
 export default function Skills() {
-  const [skills, setSkills] = useState<Skill[]>([]);
-
-  useEffect(() => {
-    api
-      .get("/api/skills")
-      .then((res) => setSkills(res.data))
-      .catch(() => {});
-  }, []);
+  const { skills } = usePortfolioData();
 
   // Split skills into two roughly equal rows
   const midpoint = Math.ceil(skills.length / 2);
@@ -104,7 +95,7 @@ function MarqueeRow({
   skills,
   direction,
 }: {
-  skills: Skill[];
+  skills: ReturnType<typeof usePortfolioData>["skills"];
   direction: "left" | "right";
 }) {
   if (skills.length === 0) return null;

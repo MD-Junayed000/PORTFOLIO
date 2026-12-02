@@ -9,23 +9,26 @@ import Skills from "@/components/sections/Skills";
 import Certificates from "@/components/sections/Certificates";
 import Contact from "@/components/sections/Contact";
 import ChatWidget from "@/components/chat/ChatWidget";
+import PortfolioLoadingGate from "@/components/layout/PortfolioLoadingGate";
 
 export default function Home() {
   return (
-    <>
-      <Navbar />
-      <main className="flex-1">
-        <Hero />
-        <About />
-        <Experience />
-        <Projects />
-        <Publications />
-        <Skills />
-        <Certificates />
-        <Contact />
-      </main>
-      <Footer />
-      <ChatWidget />
-    </>
+    <PortfolioLoadingGate>
+      <>
+        <Navbar />
+        <main className="flex-1">
+          <Hero />
+          <About />
+          <Experience />
+          <Projects />
+          <Publications />
+          <Skills />
+          <Certificates />
+          <Contact />
+        </main>
+        <Footer />
+        <ChatWidget />
+      </>
+    </PortfolioLoadingGate>
   );
 }

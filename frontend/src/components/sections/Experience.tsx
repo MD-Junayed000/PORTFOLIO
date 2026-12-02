@@ -1,21 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Briefcase } from "lucide-react";
 import Image from "next/image";
-import api, { absolutizeUrl } from "@/lib/api";
-import type { Experience as ExperienceType } from "@/types";
+import { absolutizeUrl } from "@/lib/api";
+import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
 
 export default function Experience() {
-  const [experiences, setExperiences] = useState<ExperienceType[]>([]);
-
-  useEffect(() => {
-    api
-      .get("/api/experiences")
-      .then((res) => setExperiences(res.data))
-      .catch(() => {});
-  }, []);
+  const { experiences } = usePortfolioData();
 
   if (experiences.length === 0) {
     return null;

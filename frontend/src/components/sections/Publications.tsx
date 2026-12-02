@@ -1,20 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FileText, ExternalLink, BookOpen } from "lucide-react";
-import api from "@/lib/api";
-import type { Research as ResearchType } from "@/types";
+import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
 
 export default function Publications() {
-  const [publications, setPublications] = useState<ResearchType[]>([]);
-
-  useEffect(() => {
-    api
-      .get("/api/research")
-      .then((res) => setPublications(res.data))
-      .catch(() => {});
-  }, []);
+  const { research: publications } = usePortfolioData();
 
   return (
     <section id="publications" className="py-20 bg-surface-hover/30">
