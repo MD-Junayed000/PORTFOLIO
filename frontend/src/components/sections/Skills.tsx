@@ -129,10 +129,10 @@ export default function Skills() {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="mb-3 text-3xl font-bold text-foreground">
+          <h2 className="mb-2 text-center text-3xl font-bold text-foreground">
             Skills
           </h2>
-          <p className="mb-10 text-sm text-muted">
+          <p className="mx-auto mb-12 max-w-md text-center text-sm text-muted">
             Tools and methods used across my work.
           </p>
 

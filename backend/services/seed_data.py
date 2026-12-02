@@ -146,7 +146,6 @@ async def seed_database():
             {"category": "Software Engineering", "name": "MATLAB", "proficiency": 0.6},
             {"category": "Software Engineering", "name": "PHP", "proficiency": 0.65},
             {"category": "Software Engineering", "name": "Python", "proficiency": 0.95},
-            {"category": "Data Engineering & MLOps", "name": "SQL", "proficiency": 0.0},
             {"category": "Software Engineering", "name": "CSS3", "proficiency": 0.8},
             {"category": "Software Engineering", "name": "HTML5", "proficiency": 0.85},
             {"category": "Software Engineering", "name": "React", "proficiency": 0.8},
@@ -178,7 +177,7 @@ async def seed_database():
             {"category": "Data Engineering & MLOps", "name": "Power BI", "proficiency": 0.0},
             {"category": "Data Engineering & MLOps", "name": "Reproducible ML Training", "proficiency": 0.8},
             {"category": "Data Engineering & MLOps", "name": "ZenML", "proficiency": 0.8},
-            {"category": "Cloud & DevOps", "name": "Amazon Web Services (AWS)", "proficiency": 0.75},
+            {"category": "Cloud & DevOps", "name": "AWS", "proficiency": 0.75},
             {"category": "Cloud & DevOps", "name": "CI/CD Workflows", "proficiency": 0.8},
             {"category": "Cloud & DevOps", "name": "Container Networking", "proficiency": 0.0},
             {"category": "Cloud & DevOps", "name": "Docker", "proficiency": 0.85},
@@ -187,13 +186,6 @@ async def seed_database():
             {"category": "Data Engineering & MLOps", "name": "PostgreSQL", "proficiency": 0.8},
             {"category": "Data Engineering & MLOps", "name": "RabbitMQ", "proficiency": 0.0},
             {"category": "Data Engineering & MLOps", "name": "Redis", "proficiency": 0.0},
-            {"category": "Engineering & Productivity Tools", "name": "Adobe Photoshop", "proficiency": 0.0},
-            {"category": "Engineering & Productivity Tools", "name": "Cisco Packet Tracer", "proficiency": 0.0},
-            {"category": "Engineering & Productivity Tools", "name": "DaVinci Resolve", "proficiency": 0.0},
-            {"category": "Engineering & Productivity Tools", "name": "VS Code", "proficiency": 0.0},
-            {"category": "Engineering & Productivity Tools", "name": "LaTeX", "proficiency": 0.0},
-            {"category": "Engineering & Productivity Tools", "name": "Microsoft PowerPoint", "proficiency": 0.0},
-            {"category": "Engineering & Productivity Tools", "name": "Microsoft Word", "proficiency": 0.0},
         ]
         for s in skills_data:
             session.add(Skill(**s))

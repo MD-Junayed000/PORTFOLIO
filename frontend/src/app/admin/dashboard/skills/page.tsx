@@ -5,7 +5,12 @@ import { Plus, Pencil, Trash2, Loader2, X } from "lucide-react";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
 import type { Skill } from "@/types";
-import { SKILL_CATEGORIES } from "@/lib/skillCategories";
+import {
+  normalizeSkillCategory,
+  SKILL_CATEGORIES,
+} from "@/lib/skillCategories";
+
+const ADD_CATEGORY_OPTION = "__add_new_category__";
 
 interface SkillForm {
   category: string;
@@ -21,6 +26,8 @@ export default function AdminSkills() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<SkillForm>(emptyForm);
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategory, setNewCategory] = useState("");
   const [saving, setSaving] = useState(false);
 
   const fetchSkills = () => {
@@ -37,18 +44,27 @@ export default function AdminSkills() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const category = addingCategory ? newCategory.trim() : form.category.trim();
+    if (!category) {
+      toast.error("Choose or enter a category");
+      return;
+    }
+
+    const skillData = { ...form, category };
     setSaving(true);
     try {
       if (editingId) {
-        await api.put(`/api/admin/skills/${editingId}`, form);
+        await api.put(`/api/admin/skills/${editingId}`, skillData);
         toast.success("Skill updated");
       } else {
-        await api.post("/api/admin/skills", form);
+        await api.post("/api/admin/skills", skillData);
         toast.success("Skill created");
       }
       setShowForm(false);
       setEditingId(null);
       setForm(emptyForm);
+      setAddingCategory(false);
+      setNewCategory("");
       fetchSkills();
     } catch {
       toast.error("Operation failed");
@@ -59,11 +75,13 @@ export default function AdminSkills() {
 
   const handleEdit = (skill: Skill) => {
     setForm({
-      category: skill.category,
+      category: normalizeSkillCategory(skill.category, skill.name),
       name: skill.name,
       proficiency: skill.proficiency,
     });
     setEditingId(skill.id);
+    setAddingCategory(false);
+    setNewCategory("");
     setShowForm(true);
   };
 
@@ -81,12 +99,24 @@ export default function AdminSkills() {
   // Group by category
   const grouped = skills.reduce(
     (acc, skill) => {
-      if (!acc[skill.category]) acc[skill.category] = [];
-      acc[skill.category].push(skill);
+      const category = normalizeSkillCategory(skill.category, skill.name);
+      if (!acc[category]) acc[category] = [];
+      acc[category].push(skill);
       return acc;
     },
     {} as Record<string, Skill[]>
   );
+  const existingCategories = [
+    ...new Set(
+      skills.map((skill) =>
+        normalizeSkillCategory(skill.category, skill.name),
+      ),
+    ),
+  ].filter((category) => !SKILL_CATEGORIES.some((core) => core === category));
+  const availableCategories = [
+    ...SKILL_CATEGORIES,
+    ...existingCategories.sort((a, b) => a.localeCompare(b)),
+  ];
 
   if (loading) {
     return (
@@ -104,6 +134,8 @@ export default function AdminSkills() {
           onClick={() => {
             setForm(emptyForm);
             setEditingId(null);
+            setAddingCategory(false);
+            setNewCategory("");
             setShowForm(true);
           }}
           className="inline-flex items-center gap-2 px-3 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg text-sm font-medium transition-colors"
@@ -132,22 +164,45 @@ export default function AdminSkills() {
                 <label className="block text-sm text-muted mb-1">
                   Category
                 </label>
-                <input
-                  type="text"
-                  value={form.category}
-                  onChange={(e) =>
-                    setForm({ ...form, category: e.target.value })
-                  }
+                <select
+                  value={addingCategory ? ADD_CATEGORY_OPTION : form.category}
+                  onChange={(e) => {
+                    if (e.target.value === ADD_CATEGORY_OPTION) {
+                      setAddingCategory(true);
+                      setNewCategory("");
+                      setForm({ ...form, category: "" });
+                      return;
+                    }
+
+                    setAddingCategory(false);
+                    setForm({ ...form, category: e.target.value });
+                  }}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
-                  placeholder="Choose or enter a category"
-                  list="skill-category-options"
-                  required
-                />
-                <datalist id="skill-category-options">
-                  {SKILL_CATEGORIES.map((category) => (
+                  required={!addingCategory}
+                >
+                  <option value="" disabled>
+                    Choose a category
+                  </option>
+                  {availableCategories.map((category) => (
                     <option key={category} value={category} />
                   ))}
-                </datalist>
+                  <option value={ADD_CATEGORY_OPTION}>Add a new category...</option>
+                </select>
+                {addingCategory ? (
+                  <input
+                    type="text"
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value)}
+                    className="mt-2 w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                    placeholder="Enter a category name"
+                    autoFocus
+                    required
+                  />
+                ) : (
+                  <p className="mt-1 text-xs text-muted">
+                    New categories are created when you save their first skill.
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-sm text-muted mb-1">Name</label>

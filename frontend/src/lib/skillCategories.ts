@@ -3,7 +3,6 @@ export const SKILL_CATEGORIES = [
   "AI & Machine Learning",
   "Data Engineering & MLOps",
   "Cloud & DevOps",
-  "Engineering & Productivity Tools",
 ] as const;
 
 const LEGACY_CATEGORIES: Record<string, (typeof SKILL_CATEGORIES)[number]> = {
@@ -15,8 +14,6 @@ const LEGACY_CATEGORIES: Record<string, (typeof SKILL_CATEGORIES)[number]> = {
   "LLM & Retrieval": "AI & Machine Learning",
   "Databases & Messaging": "Data Engineering & MLOps",
   "Data Science & MLOps": "Data Engineering & MLOps",
-  "Design & Engineering Tools": "Engineering & Productivity Tools",
-  "Writing & Office Tools": "Engineering & Productivity Tools",
   "AI/ML": "AI & Machine Learning",
   "LLM Systems": "AI & Machine Learning",
   MLOps: "Data Engineering & MLOps",

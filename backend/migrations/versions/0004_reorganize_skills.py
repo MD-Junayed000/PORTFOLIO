@@ -41,7 +41,7 @@ SKILL_RENAMES = [
     ("Frontend", "HTML5", "Software Engineering", "HTML5"),
     ("Frontend", "CSS3", "Software Engineering", "CSS3"),
     ("Deployment", "Docker", "Cloud & DevOps", "Docker"),
-    ("Deployment", "AWS", "Cloud & DevOps", "Amazon Web Services (AWS)"),
+    ("Deployment", "AWS", "Cloud & DevOps", "AWS"),
     ("Deployment", "CI workflows", "Cloud & DevOps", "CI/CD Workflows"),
     ("Languages", "Python", "Software Engineering", "Python"),
     ("Languages", "JavaScript", "Software Engineering", "JavaScript"),
@@ -49,7 +49,6 @@ SKILL_RENAMES = [
     ("Languages", "PHP", "Software Engineering", "PHP"),
     ("Languages", "MATLAB", "Software Engineering", "MATLAB"),
     ("Languages", "Laravel", "Software Engineering", "Laravel"),
-    ("Programming & Web Development", "SQL", "Data Engineering & MLOps", "SQL"),
 ]
 
 NEW_SKILLS = [
@@ -66,13 +65,6 @@ NEW_SKILLS = [
     ("Data Engineering & MLOps", "MongoDB"),
     ("Data Engineering & MLOps", "Redis"),
     ("Data Engineering & MLOps", "RabbitMQ"),
-    ("Engineering & Productivity Tools", "VS Code"),
-    ("Engineering & Productivity Tools", "Cisco Packet Tracer"),
-    ("Engineering & Productivity Tools", "Adobe Photoshop"),
-    ("Engineering & Productivity Tools", "DaVinci Resolve"),
-    ("Engineering & Productivity Tools", "LaTeX"),
-    ("Engineering & Productivity Tools", "Microsoft Word"),
-    ("Engineering & Productivity Tools", "Microsoft PowerPoint"),
 ]
 
 
