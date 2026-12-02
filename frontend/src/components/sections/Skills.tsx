@@ -5,7 +5,10 @@ import { Code2 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
-import { SKILL_CATEGORIES } from "@/lib/skillCategories";
+import {
+  normalizeSkillCategory,
+  SKILL_CATEGORIES,
+} from "@/lib/skillCategories";
 import type { Skill } from "@/types";
 
 const DEVICON_MAP: Record<string, string> = {
@@ -81,10 +84,17 @@ export default function Skills() {
   const shouldReduceMotion = useReducedMotion();
   const groupedSkills = useMemo(() => {
     const groups = new Map<string, Skill[]>();
+    const seenSkills = new Set<string>();
+
     for (const skill of skills) {
-      const group = groups.get(skill.category) ?? [];
+      const category = normalizeSkillCategory(skill.category, skill.name);
+      const skillKey = `${category}:${skill.name.trim().toLowerCase()}`;
+      if (seenSkills.has(skillKey)) continue;
+      seenSkills.add(skillKey);
+
+      const group = groups.get(category) ?? [];
       group.push(skill);
-      groups.set(skill.category, group);
+      groups.set(category, group);
     }
 
     return [...groups.entries()]
@@ -119,17 +129,18 @@ export default function Skills() {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="mb-3 text-center text-3xl font-bold text-foreground">
+          <h2 className="mb-3 text-3xl font-bold text-foreground">
             Skills
           </h2>
-          <p className="mb-12 text-center text-sm text-muted">
+          <p className="mb-10 text-sm text-muted">
             Tools and methods used across my work.
           </p>
 
-          <div className="space-y-8">
+          <div className="border-y border-[#e8ddd0]">
             {groupedSkills.map(([category, items], index) => (
               <motion.div
                 key={category}
+                className="grid grid-cols-[8.25rem_minmax(0,1fr)] items-center gap-3 border-b border-[#e8ddd0] py-4 last:border-b-0 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6"
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
                 whileInView={
                   shouldReduceMotion ? undefined : { opacity: 1, y: 0 }
@@ -137,7 +148,7 @@ export default function Skills() {
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.35, delay: Math.min(index * 0.03, 0.2) }}
               >
-                <h3 className="mb-3 text-sm font-semibold text-foreground">
+                <h3 className="flex min-h-16 items-center border-l-2 border-[#d97757] bg-[#f7f1e8] px-3 py-3 text-sm font-medium leading-snug text-[#39312c] sm:px-5 sm:text-base">
                   {category}
                 </h3>
                 <MarqueeRow skills={items} category={category} />
@@ -147,12 +158,9 @@ export default function Skills() {
         </motion.div>
       </div>
       <style jsx global>{`
-        @keyframes skills-marquee-right {
-          from {
-            transform: translateX(var(--skill-shift));
-          }
+        @keyframes skills-marquee-left {
           to {
-            transform: translateX(0);
+            transform: translateX(var(--skill-shift));
           }
         }
 
@@ -211,7 +219,7 @@ function MarqueeRow({
 
   const duration = Math.max(18, sequenceWidth / 42);
   const trackStyle: CSSProperties & { "--skill-shift": string } = {
-    "--skill-shift": `${-100 / copyCount}%`,
+    "--skill-shift": `${-sequenceWidth}px`,
     animationDuration: `${duration}s`,
   };
 
@@ -221,7 +229,7 @@ function MarqueeRow({
       role="list"
       aria-label={`${category} skills`}
       tabIndex={0}
-      className="skills-marquee group overflow-hidden border-b border-border/70 pb-5 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
+      className="skills-marquee group min-w-0 overflow-hidden rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[#d97757] focus-visible:ring-offset-2"
     >
       <div
         className="skills-marquee-track flex w-max"
@@ -250,7 +258,7 @@ function MarqueeRow({
         }
 
         .skills-marquee-track {
-          animation-name: skills-marquee-right;
+          animation-name: skills-marquee-left;
           animation-timing-function: linear;
           animation-iteration-count: infinite;
           will-change: transform;
@@ -267,7 +275,7 @@ function SkillPill({ skill }: { skill: Skill }) {
   return (
     <span
       role="listitem"
-      className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface px-4 py-2 text-sm text-foreground transition-colors hover:border-primary/60"
+      className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-[#e8ddd0] bg-[#fffaf4] px-4 py-2 text-sm text-[#39312c] transition-colors hover:border-[#d97757]/70"
     >
       {iconUrl && !iconFailed ? (
         <Image
