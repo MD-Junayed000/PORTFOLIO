@@ -3,7 +3,11 @@
 import { motion } from "framer-motion";
 import { ArrowDown, Download } from "lucide-react";
 import Image from "next/image";
-import { GithubIcon, LinkedinIcon, GoogleScholarIcon } from "@/components/icons";
+import {
+  GithubIcon,
+  LinkedinIcon,
+  GoogleScholarIcon,
+} from "@/components/icons";
 import { absolutizeUrl } from "@/lib/api";
 import { usePortfolioData } from "@/components/layout/PortfolioLoadingGate";
 
@@ -29,7 +33,7 @@ export default function Hero() {
   const { about } = usePortfolioData();
 
   const socialLinks = about
-    ? [
+    ? ([
         about.github_url && {
           icon: GithubIcon,
           href: about.github_url,
@@ -45,11 +49,16 @@ export default function Hero() {
           href: about.scholar_url,
           label: "Google Scholar",
         },
-      ].filter(Boolean) as { icon: typeof GithubIcon; href: string; label: string }[]
+      ].filter(Boolean) as {
+        icon: typeof GithubIcon;
+        href: string;
+        label: string;
+      }[])
     : defaultSocialLinks;
 
   // Use default links if none are configured
-  const displayLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLinks;
+  const displayLinks =
+    socialLinks.length > 0 ? socialLinks : defaultSocialLinks;
 
   const subtitle = about?.subtitle || "AI Engineering Enthusiast";
   const focusArea =
@@ -66,11 +75,11 @@ export default function Hero() {
 
   // Profile image: use API photo_url if available, fallback to static image
   const profileImageSrc = about?.photo_url
-    ? absolutizeUrl(about.photo_url) ?? about.photo_url
+    ? (absolutizeUrl(about.photo_url) ?? about.photo_url)
     : "/images/profile.png";
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center pt-10">
+    <section className="relative min-h-screen flex items-center justify-center pt-5">
       <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -144,7 +153,10 @@ export default function Hero() {
           transition={{ delay: 1, duration: 0.6 }}
           className="absolute bottom-8 left-1/2 -translate-x-1/2"
         >
-          <a href="#about" className="text-muted hover:text-primary transition-colors">
+          <a
+            href="#about"
+            className="text-muted hover:text-primary transition-colors"
+          >
             <ArrowDown size={24} className="animate-bounce" />
           </a>
         </motion.div>
