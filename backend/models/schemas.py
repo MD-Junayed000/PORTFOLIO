@@ -1,7 +1,7 @@
 import re
 
 from pydantic import BaseModel, Field, field_validator
-from typing import Optional, List
+from typing import Literal, Optional, List
 from datetime import datetime
 
 
@@ -104,6 +104,7 @@ class ResearchResponse(ResearchBase):
 class ExperienceBase(BaseModel):
     title: str
     organization: str
+    experience_type: Literal["professional", "academic", "volunteer"] = "professional"
     company_url: Optional[str] = None
     period: str
     description: Optional[str] = None
@@ -122,6 +123,7 @@ class ExperienceResponse(ExperienceBase):
 class CertificateBase(BaseModel):
     name: str
     issuer: Optional[str] = None
+    issuer_url: Optional[str] = None
     date: Optional[str] = None
     file_path: Optional[str] = None
     file_public_id: Optional[str] = None

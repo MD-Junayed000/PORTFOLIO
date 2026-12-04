@@ -19,7 +19,7 @@ os.environ.setdefault("CLOUDINARY_API_KEY", "test-key")
 os.environ.setdefault("CLOUDINARY_API_SECRET", "test-secret")
 
 from main import app
-from database import engine
+from database import Base, engine
 from services import rag_pipeline
 from services.seed_data import seed_database
 
@@ -41,6 +41,8 @@ async def setup_db():
         # PDF is not bundled with the test environment; skip the RAG load.
         # Tests that depend on chat/RAG responses should be skipped separately.
         pass
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
     await seed_database()
     yield
     # Cleanup test database
@@ -326,6 +328,7 @@ async def test_admin_experiences_crud():
         assert response.status_code == 200
         data = response.json()
         assert data["title"] == "Software Engineer"
+        assert data["experience_type"] == "professional"
         assert data["company_url"] == "https://test.example"
         exp_id = data["id"]
 
@@ -335,6 +338,7 @@ async def test_admin_experiences_crud():
             json={
                 "title": "Senior Software Engineer",
                 "organization": "Test Corp",
+                "experience_type": "volunteer",
                 "company_url": "https://test.example/careers",
                 "period": "2022-2024",
                 "description": "Built more things",
@@ -343,7 +347,14 @@ async def test_admin_experiences_crud():
         )
         assert response.status_code == 200
         assert response.json()["title"] == "Senior Software Engineer"
+        assert response.json()["experience_type"] == "volunteer"
         assert response.json()["company_url"] == "https://test.example/careers"
+
+        public_response = await client.get("/api/experiences")
+        public_experience = next(
+            item for item in public_response.json() if item["id"] == exp_id
+        )
+        assert public_experience["experience_type"] == "volunteer"
 
         legacy_update = await client.put(
             f"/api/admin/experiences/{exp_id}",
@@ -356,6 +367,7 @@ async def test_admin_experiences_crud():
             headers=headers,
         )
         assert legacy_update.status_code == 200
+        assert legacy_update.json()["experience_type"] == "volunteer"
         assert legacy_update.json()["company_url"] == "https://test.example/careers"
 
         # Delete experience
@@ -364,6 +376,46 @@ async def test_admin_experiences_crud():
             headers=headers,
         )
         assert response.status_code == 200
+
+
+@pytest.mark.anyio
+async def test_certificate_issuer_website_url():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        login_response = await client.post(
+            "/api/auth/login",
+            json={"username": "admin", "password": "admin123"},
+        )
+        token = login_response.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
+        response = await client.post(
+            "/api/admin/certificates",
+            json={
+                "name": "Test Certificate",
+                "issuer": "Test Issuer",
+                "issuer_url": "https://issuer.example",
+                "date": "2025",
+            },
+            headers=headers,
+        )
+        assert response.status_code == 200
+        certificate_id = response.json()["id"]
+        assert response.json()["issuer"] == "Test Issuer"
+        assert response.json()["issuer_url"] == "https://issuer.example"
+        assert response.json()["file_path"] is None
+
+        public_response = await client.get("/api/certificates")
+        certificate = next(
+            item for item in public_response.json() if item["id"] == certificate_id
+        )
+        assert certificate["issuer_url"] == "https://issuer.example"
+
+        delete_response = await client.delete(
+            f"/api/admin/certificates/{certificate_id}",
+            headers=headers,
+        )
+        assert delete_response.status_code == 200
 
 
 @pytest.mark.anyio

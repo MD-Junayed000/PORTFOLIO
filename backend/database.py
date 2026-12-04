@@ -158,6 +158,9 @@ class Experience(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False)
     organization = Column(String(255), nullable=False)
+    experience_type = Column(
+        String(30), nullable=False, default="professional", server_default="professional"
+    )
     company_url = Column(String(500), nullable=True)
     period = Column(String(100), nullable=False)
     description = Column(Text, nullable=True)
@@ -171,6 +174,7 @@ class Certificate(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False)
     issuer = Column(String(255), nullable=True)
+    issuer_url = Column(String(500), nullable=True)
     date = Column(String(50), nullable=True)
     file_path = Column(String(500), nullable=True)
     file_public_id = Column(String(500), nullable=True)

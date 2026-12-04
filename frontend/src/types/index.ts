@@ -58,7 +58,8 @@ export interface Research {
 export interface Certificate {
   id: number;
   name: string;
-  issuer: string;
+  issuer: string | null;
+  issuer_url: string | null;
   date: string;
   file_path: string | null;
   // Cloudinary public_id (e.g. "portfolio/pdfs/portfolio/pdf/<token>.pdf").
@@ -83,10 +84,13 @@ export interface LoginResponse {
   token_type: string;
 }
 
+export type ExperienceType = "professional" | "academic" | "volunteer";
+
 export interface Experience {
   id: number;
   title: string;
   organization: string;
+  experience_type: ExperienceType;
   company_url: string | null;
   period: string;
   description: string | null;

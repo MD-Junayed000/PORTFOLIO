@@ -4,11 +4,12 @@ import { useEffect, useState, useRef } from "react";
 import { Plus, Pencil, Trash2, Loader2, X, Upload } from "lucide-react";
 import api, { absolutizeUrl } from "@/lib/api";
 import toast from "react-hot-toast";
-import type { Experience } from "@/types";
+import type { Experience, ExperienceType } from "@/types";
 
 interface ExperienceForm {
   title: string;
   organization: string;
+  experience_type: ExperienceType;
   company_url: string;
   period: string;
   description: string;
@@ -18,6 +19,7 @@ interface ExperienceForm {
 const emptyForm: ExperienceForm = {
   title: "",
   organization: "",
+  experience_type: "professional",
   company_url: "",
   period: "",
   description: "",
@@ -79,6 +81,7 @@ export default function AdminExperiences() {
       const payload = {
         title: form.title,
         organization: form.organization,
+        experience_type: form.experience_type,
         company_url: form.company_url || null,
         period: form.period,
         description: form.description || null,
@@ -106,6 +109,7 @@ export default function AdminExperiences() {
     setForm({
       title: exp.title,
       organization: exp.organization,
+      experience_type: exp.experience_type ?? "professional",
       company_url: exp.company_url || "",
       period: exp.period,
       description: exp.description || "",
@@ -191,10 +195,29 @@ export default function AdminExperiences() {
                   required
                 />
               </div>
+              <div>
+                <label className="block text-sm text-muted mb-1">
+                  Experience Type
+                </label>
+                <select
+                  value={form.experience_type}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      experience_type: e.target.value as ExperienceType,
+                    })
+                  }
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                >
+                  <option value="professional">Professional</option>
+                  <option value="academic">Academic</option>
+                  <option value="volunteer">Volunteering</option>
+                </select>
+              </div>
             </div>
             <div>
               <label className="block text-sm text-muted mb-1">
-                Company Website
+                Organization Website
               </label>
               <input
                 type="url"
@@ -233,7 +256,7 @@ export default function AdminExperiences() {
             </div>
             <div>
               <label className="block text-sm text-muted mb-1">
-                Company Logo
+                Organization Logo
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -311,6 +334,13 @@ export default function AdminExperiences() {
                 </p>
               </div>
             </div>
+            <span className="rounded-full border border-border px-2.5 py-1 text-xs text-muted">
+              {exp.experience_type === "volunteer"
+                ? "Volunteering"
+                : exp.experience_type === "academic"
+                  ? "Academic"
+                  : "Professional"}
+            </span>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleEdit(exp)}

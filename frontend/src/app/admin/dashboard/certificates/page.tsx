@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, Loader2, X, FileText } from "lucide-react";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Loader2,
+  X,
+  FileText,
+  ExternalLink,
+} from "lucide-react";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
 import type { Certificate } from "@/types";
@@ -9,6 +17,7 @@ import type { Certificate } from "@/types";
 interface CertificateForm {
   name: string;
   issuer: string;
+  issuer_url: string;
   date: string;
   // External URL the public site links to when the certificate is clicked
   // (e.g. https://www.credly.com/badges/...). No file is uploaded anymore.
@@ -18,6 +27,7 @@ interface CertificateForm {
 const emptyForm: CertificateForm = {
   name: "",
   issuer: "",
+  issuer_url: "",
   date: "",
   file_path: "",
 };
@@ -49,6 +59,7 @@ export default function AdminCertificates() {
       const payload = {
         name: form.name,
         issuer: form.issuer,
+        issuer_url: form.issuer_url || null,
         date: form.date,
         file_path: form.file_path || null,
       };
@@ -73,7 +84,8 @@ export default function AdminCertificates() {
   const handleEdit = (cert: Certificate) => {
     setForm({
       name: cert.name,
-      issuer: cert.issuer,
+      issuer: cert.issuer || "",
+      issuer_url: cert.issuer_url || "",
       date: cert.date,
       file_path: cert.file_path || "",
     });
@@ -131,7 +143,7 @@ export default function AdminCertificates() {
             </button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm text-muted mb-1">Name</label>
                 <input
@@ -150,6 +162,20 @@ export default function AdminCertificates() {
                   onChange={(e) => setForm({ ...form, issuer: e.target.value })}
                   className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
                   required
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-muted mb-1">
+                  Issuer Website URL (optional)
+                </label>
+                <input
+                  type="url"
+                  value={form.issuer_url}
+                  onChange={(e) =>
+                    setForm({ ...form, issuer_url: e.target.value })
+                  }
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                  placeholder="https://issuer.example"
                 />
               </div>
               <div>
@@ -174,10 +200,9 @@ export default function AdminCertificates() {
                 onChange={(e) => setForm({ ...form, file_path: e.target.value })}
                 className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
                 placeholder="https://www.credly.com/badges/..."
-                required
               />
               <p className="text-xs text-muted mt-1">
-                Public visitors will be redirected to this URL when they click the certificate.
+                Optional. When provided, visitors can open this credential from its card.
               </p>
             </div>
             <button
@@ -198,7 +223,7 @@ export default function AdminCertificates() {
             key={cert.id}
             className="bg-surface border border-border rounded-lg p-4 flex items-center justify-between"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               {cert.file_path && (
                 <FileText size={16} className="text-primary flex-shrink-0" />
               )}
@@ -211,6 +236,17 @@ export default function AdminCertificates() {
                 </p>
               </div>
             </div>
+            {cert.issuer_url && (
+              <a
+                href={cert.issuer_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded p-2 text-muted transition-colors hover:text-primary"
+                aria-label={`Visit ${cert.issuer || "issuer"} website`}
+              >
+                <ExternalLink size={14} />
+              </a>
+            )}
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleEdit(cert)}
