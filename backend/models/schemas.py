@@ -1,6 +1,6 @@
 import re
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from typing import Literal, Optional, List
 from datetime import datetime
 
@@ -105,11 +105,23 @@ class ExperienceBase(BaseModel):
     title: str
     organization: str
     experience_type: Literal["professional", "academic", "volunteer"] = "professional"
+    start_date: Optional[str] = Field(
+        default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$"
+    )
+    end_date: Optional[str] = Field(
+        default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$"
+    )
     company_url: Optional[str] = None
     period: str
     description: Optional[str] = None
     logo_url: Optional[str] = None
     logo_public_id: Optional[str] = None
+
+    @model_validator(mode="after")
+    def validate_experience_dates(self):
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValueError("End date must be on or after start date")
+        return self
 
 
 class ExperienceResponse(ExperienceBase):

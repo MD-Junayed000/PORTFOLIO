@@ -91,6 +91,8 @@ export interface Experience {
   title: string;
   organization: string;
   experience_type: ExperienceType;
+  start_date: string | null;
+  end_date: string | null;
   company_url: string | null;
   period: string;
   description: string | null;

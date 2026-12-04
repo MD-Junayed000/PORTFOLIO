@@ -1,7 +1,7 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import case, select
 from typing import List, Optional
 from pathlib import Path
 
@@ -131,7 +131,15 @@ async def get_resume():
 
 @router.get("/experiences", response_model=List[ExperienceResponse])
 async def get_experiences(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Experience).order_by(Experience.id.desc()))
+    result = await db.execute(
+        select(Experience).order_by(
+            case((Experience.start_date.is_(None), 1), else_=0),
+            Experience.start_date.desc(),
+            case((Experience.end_date.is_(None), 0), else_=1),
+            Experience.end_date.desc(),
+            Experience.id.desc(),
+        )
+    )
     return result.scalars().all()
 
 

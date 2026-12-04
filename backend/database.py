@@ -161,6 +161,8 @@ class Experience(Base):
     experience_type = Column(
         String(30), nullable=False, default="professional", server_default="professional"
     )
+    start_date = Column(String(7), nullable=True)
+    end_date = Column(String(7), nullable=True)
     company_url = Column(String(500), nullable=True)
     period = Column(String(100), nullable=False)
     description = Column(Text, nullable=True)

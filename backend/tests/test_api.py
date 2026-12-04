@@ -313,12 +313,29 @@ async def test_admin_experiences_crud():
         token = login_response.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
 
+        invalid_range = await client.post(
+            "/api/admin/experiences",
+            json={
+                "title": "Invalid date range",
+                "organization": "Test Corp",
+                "experience_type": "academic",
+                "start_date": "2024-12",
+                "end_date": "2024-01",
+                "period": "Dec 2024 - Jan 2024",
+            },
+            headers=headers,
+        )
+        assert invalid_range.status_code == 422
+
         # Create experience
         response = await client.post(
             "/api/admin/experiences",
             json={
                 "title": "Software Engineer",
                 "organization": "Test Corp",
+                "experience_type": "academic",
+                "start_date": "2022-01",
+                "end_date": "2022-12",
                 "company_url": "https://test.example",
                 "period": "2022-2023",
                 "description": "Built things",
@@ -328,7 +345,9 @@ async def test_admin_experiences_crud():
         assert response.status_code == 200
         data = response.json()
         assert data["title"] == "Software Engineer"
-        assert data["experience_type"] == "professional"
+        assert data["experience_type"] == "academic"
+        assert data["start_date"] == "2022-01"
+        assert data["end_date"] == "2022-12"
         assert data["company_url"] == "https://test.example"
         exp_id = data["id"]
 
@@ -339,6 +358,8 @@ async def test_admin_experiences_crud():
                 "title": "Senior Software Engineer",
                 "organization": "Test Corp",
                 "experience_type": "volunteer",
+                "start_date": "2023-01",
+                "end_date": "2024-12",
                 "company_url": "https://test.example/careers",
                 "period": "2022-2024",
                 "description": "Built more things",
@@ -348,6 +369,8 @@ async def test_admin_experiences_crud():
         assert response.status_code == 200
         assert response.json()["title"] == "Senior Software Engineer"
         assert response.json()["experience_type"] == "volunteer"
+        assert response.json()["start_date"] == "2023-01"
+        assert response.json()["end_date"] == "2024-12"
         assert response.json()["company_url"] == "https://test.example/careers"
 
         public_response = await client.get("/api/experiences")
@@ -368,6 +391,8 @@ async def test_admin_experiences_crud():
         )
         assert legacy_update.status_code == 200
         assert legacy_update.json()["experience_type"] == "volunteer"
+        assert legacy_update.json()["start_date"] == "2023-01"
+        assert legacy_update.json()["end_date"] == "2024-12"
         assert legacy_update.json()["company_url"] == "https://test.example/careers"
 
         # Delete experience
@@ -376,6 +401,82 @@ async def test_admin_experiences_crud():
             headers=headers,
         )
         assert response.status_code == 200
+
+
+@pytest.mark.anyio
+async def test_experiences_are_ordered_by_start_and_end_date():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        login_response = await client.post(
+            "/api/auth/login",
+            json={"username": "admin", "password": "admin123"},
+        )
+        headers = {
+            "Authorization": f"Bearer {login_response.json()['access_token']}"
+        }
+        experience_ids = {}
+        payloads = {
+            "old": {
+                "title": "Old role",
+                "organization": "Old organization",
+                "experience_type": "professional",
+                "start_date": "2020-01",
+                "end_date": "2021-12",
+                "period": "Jan 2020 - Dec 2021",
+            },
+            "ongoing": {
+                "title": "Ongoing role",
+                "organization": "Ongoing organization",
+                "experience_type": "volunteer",
+                "start_date": "2024-01",
+                "end_date": None,
+                "period": "Jan 2024 - Present",
+            },
+            "recent": {
+                "title": "Recent role",
+                "organization": "Recent organization",
+                "experience_type": "academic",
+                "start_date": "2025-01",
+                "end_date": "2025-06",
+                "period": "Jan 2025 - Jun 2025",
+            },
+            "same_start_completed": {
+                "title": "Completed role",
+                "organization": "Completed organization",
+                "experience_type": "academic",
+                "start_date": "2024-01",
+                "end_date": "2024-09",
+                "period": "Jan 2024 - Sep 2024",
+            },
+        }
+
+        for key, payload in payloads.items():
+            response = await client.post(
+                "/api/admin/experiences",
+                json=payload,
+                headers=headers,
+            )
+            assert response.status_code == 200
+            experience_ids[key] = response.json()["id"]
+
+        response = await client.get("/api/experiences")
+        returned_ids = [
+            item["id"]
+            for item in response.json()
+            if item["id"] in experience_ids.values()
+        ]
+        assert returned_ids == [
+            experience_ids["recent"],
+            experience_ids["ongoing"],
+            experience_ids["same_start_completed"],
+            experience_ids["old"],
+        ]
+
+        for experience_id in experience_ids.values():
+            await client.delete(
+                f"/api/admin/experiences/{experience_id}",
+                headers=headers,
+            )
 
 
 @pytest.mark.anyio

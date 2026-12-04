@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Plus, Pencil, Trash2, Loader2, X, Upload } from "lucide-react";
 import api, { absolutizeUrl } from "@/lib/api";
+import { formatExperiencePeriod, sortExperiencesByDate } from "@/lib/experience";
 import toast from "react-hot-toast";
 import type { Experience, ExperienceType } from "@/types";
 
@@ -10,8 +11,9 @@ interface ExperienceForm {
   title: string;
   organization: string;
   experience_type: ExperienceType;
+  start_date: string;
+  end_date: string;
   company_url: string;
-  period: string;
   description: string;
   logo_url: string;
 }
@@ -20,8 +22,9 @@ const emptyForm: ExperienceForm = {
   title: "",
   organization: "",
   experience_type: "professional",
+  start_date: "",
+  end_date: "",
   company_url: "",
-  period: "",
   description: "",
   logo_url: "",
 };
@@ -65,7 +68,7 @@ export default function AdminExperiences() {
   const fetchExperiences = () => {
     api
       .get("/api/experiences")
-      .then((res) => setExperiences(res.data))
+      .then((res) => setExperiences(sortExperiencesByDate(res.data)))
       .catch(() => setExperiences([]))
       .finally(() => setLoading(false));
   };
@@ -76,30 +79,56 @@ export default function AdminExperiences() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (
+      form.end_date &&
+      form.start_date &&
+      form.end_date < form.start_date
+    ) {
+      toast.error("End month must be on or after start month");
+      return;
+    }
+
     setSaving(true);
     try {
       const payload = {
         title: form.title,
         organization: form.organization,
         experience_type: form.experience_type,
+        start_date: form.start_date,
+        end_date: form.end_date || null,
         company_url: form.company_url || null,
-        period: form.period,
+        period: formatExperiencePeriod(form.start_date, form.end_date),
         description: form.description || null,
         logo_url: form.logo_url || null,
       };
+      let savedExperience: Experience;
       if (editingId) {
-        await api.put(`/api/admin/experiences/${editingId}`, payload);
-        toast.success("Experience updated");
+        const response = await api.put<Experience>(
+          `/api/admin/experiences/${editingId}`,
+          payload,
+        );
+        savedExperience = response.data;
       } else {
-        await api.post("/api/admin/experiences", payload);
-        toast.success("Experience created");
+        const response = await api.post<Experience>(
+          "/api/admin/experiences",
+          payload,
+        );
+        savedExperience = response.data;
       }
+      if (savedExperience.experience_type !== form.experience_type) {
+        throw new Error(
+          "The backend did not confirm the selected type. Deploy the latest backend, then try again.",
+        );
+      }
+      toast.success(editingId ? "Experience updated" : "Experience created");
       setShowForm(false);
       setEditingId(null);
       setForm(emptyForm);
       fetchExperiences();
-    } catch {
-      toast.error("Operation failed");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Operation failed",
+      );
     } finally {
       setSaving(false);
     }
@@ -110,8 +139,9 @@ export default function AdminExperiences() {
       title: exp.title,
       organization: exp.organization,
       experience_type: exp.experience_type ?? "professional",
+      start_date: exp.start_date || "",
+      end_date: exp.end_date || "",
       company_url: exp.company_url || "",
-      period: exp.period,
       description: exp.description || "",
       logo_url: exp.logo_url || "",
     });
@@ -214,6 +244,37 @@ export default function AdminExperiences() {
                   <option value="volunteer">Volunteering</option>
                 </select>
               </div>
+              <div>
+                <label className="block text-sm text-muted mb-1">
+                  Start Month
+                </label>
+                <input
+                  type="month"
+                  value={form.start_date}
+                  onChange={(e) =>
+                    setForm({ ...form, start_date: e.target.value })
+                  }
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-muted mb-1">
+                  End Month
+                </label>
+                <input
+                  type="month"
+                  value={form.end_date}
+                  min={form.start_date || undefined}
+                  onChange={(e) =>
+                    setForm({ ...form, end_date: e.target.value })
+                  }
+                  className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                />
+                <p className="mt-1 text-xs text-muted">
+                  Leave blank for an ongoing experience.
+                </p>
+              </div>
             </div>
             <div>
               <label className="block text-sm text-muted mb-1">
@@ -227,18 +288,6 @@ export default function AdminExperiences() {
                 }
                 className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
                 placeholder="https://company.example"
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-muted mb-1">
-                Period (e.g., Jan 2022 - Present)
-              </label>
-              <input
-                type="text"
-                value={form.period}
-                onChange={(e) => setForm({ ...form, period: e.target.value })}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
-                required
               />
             </div>
             <div>
